@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ukraine Gold Upgrader</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--a:#ff9d2e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#070b1a;color:#eef2ff;font:14px system-ui,sans-serif;padding:env(safe-area-inset-top) 12px calc(90px + env(safe-area-inset-bottom))}
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+#bg i{position:absolute;bottom:-60px;font-style:normal;opacity:.14;filter:blur(1.5px);animation:fly linear infinite}
+@keyframes fly{to{transform:translateY(-120vh) rotate(360deg)}}
+header{display:flex;justify-content:space-between;padding:12px 0}
+#bal{font-weight:800;font-size:18px;color:var(--a)}
+.row[hidden]{display:none}.row{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+button,select{background:#ffffff12;border:1px solid #ffffff22;color:inherit;border-radius:12px;padding:10px;font:inherit}
+.row>button{flex:1}
+button.on,.go{border-color:var(--a);box-shadow:0 0 14px var(--a)}
+.go{width:100%;font-weight:800;margin-top:8px}
+button:disabled{opacity:.4}
+select{width:100%;background:#141a33;margin-top:8px}
+#live{overflow:hidden;white-space:nowrap;font-size:12px;opacity:.75}
+#live span{display:inline-block;padding-left:100%;animation:run 22s linear infinite}
+@keyframes run{to{transform:translateX(-100%)}}
+.card{background:#ffffff0d;backdrop-filter:blur(10px);border:1px solid #ffffff1c;border-radius:18px;padding:14px;margin:10px 0;text-align:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.it{border:1px solid var(--r);box-shadow:inset 0 -20px 30px -22px var(--r);border-radius:14px;padding:10px;text-align:center}
+.it b{display:block;font-size:30px}
+.wheel{position:relative;width:260px;height:260px;margin:8px auto;border-radius:50%;box-shadow:0 0 30px var(--a)}
+.wheel:after{content:attr(data-t);position:absolute;inset:34px;border-radius:50%;background:#0b1024;display:grid;place-items:center;font-size:24px;font-weight:800;white-space:pre}
+.x2{position:absolute;bottom:8px;width:100%;color:#000;font-weight:900;font-size:13px;z-index:1}
+.arm{position:absolute;inset:0;z-index:2;transition:transform 4s cubic-bezier(.6,0,.1,1)}
+.arm:before{content:"";position:absolute;left:calc(50% - 10px);top:-8px;border:10px solid transparent;border-top:30px solid #fff}
+.win{animation:w 1s 2}.lose{animation:l .5s 2}
+@keyframes w{50%{box-shadow:0 0 60px 15px #3f8}}
+@keyframes l{50%{box-shadow:0 0 60px 15px #f36}}
+#strip{display:flex;gap:6px;transition:transform 3.5s cubic-bezier(.1,.7,.1,1)}
+#strip .it{min-width:100px;flex:0 0 100px}
+.roll{overflow:hidden;position:relative}
+.roll:after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px solid var(--a)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0b1024ee;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:4px;z-index:5}
+nav button{flex:1;font-size:11px;padding:8px 2px}
+@media(prefers-reduced-motion:reduce){#bg,#live{display:none}}
+.pic{display:block;width:100%;height:64px;object-fit:contain;animation:fade .5s}@keyframes fade{from{opacity:0}}
+#bg i{opacity:.22}#bg .pic{height:auto}
+.case{border-color:var(--r);box-shadow:0 0 22px -6px var(--r)}.case span{flex:1 0 28%;border-bottom:2px solid var(--r)}.case .pic{height:44px}
+#ov{position:fixed;inset:0;z-index:9;background:#050816f2;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:16px;text-align:center}
+.beam{box-shadow:0 0 40px var(--r)}.shake{animation:sh .15s infinite}@keyframes sh{50%{translate:5px -3px}}
+.glitch{animation:gl .12s 6}@keyframes gl{50%{filter:hue-rotate(180deg) invert(1);translate:8px}}
+.box{width:130px;height:90px;margin:40px auto;background:var(--r);border-radius:10px;position:relative}.box i{position:absolute;inset:-22px -6px auto;height:28px;background:#fff;border-radius:8px;animation:lid .6s .7s forwards}@keyframes lid{to{transform:translateY(-70px) rotate(-30deg);opacity:0}}
+.gold{background:radial-gradient(#ffd70088,#050816 70%)}.prize,.huge{animation:pop .7s}.huge .pic{height:45vh}@keyframes pop{from{scale:.2}}
+.spark{position:fixed;left:50%;top:50%;width:8px;height:8px;z-index:10;animation:sp 1.3s forwards}@keyframes sp{to{translate:var(--x) var(--y);opacity:0}}
+body{background:#0a0b10}header{align-items:center;gap:6px;flex-wrap:wrap}.hr{display:flex;gap:4px;align-items:center}.hr select{width:auto;margin:0}.hr button{padding:6px 8px;font-size:12px}.ava{width:30px;height:30px;border-radius:50%;background:#facc15}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair .card{margin:0;display:flex;flex-direction:column;gap:4px;align-items:center}
+.cta{width:100%;margin:10px 0;border:0;background:linear-gradient(90deg,#f59e0b,#facc15);color:#181200;font-weight:900;font-size:18px;box-shadow:0 0 24px #f59e0b88}
+input{background:#ffffff12;border:1px solid #ffffff22;color:inherit;border-radius:10px;padding:8px;width:100%;accent-color:#facc15}.f input{flex:1;width:0}
+.three{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.sel .it{box-shadow:0 0 0 2px #facc15,0 0 16px #facc15}.c{text-align:center}
+nav button:nth-child(3){background:#facc15;color:#181200;font-size:28px;font-weight:900;border-radius:50%;flex:0 0 58px;margin-top:-22px}
+.skel{height:130px;border-radius:14px;background:linear-gradient(90deg,#ffffff0a,#ffffff22,#ffffff0a);background-size:200% 100%;animation:sk 1.2s linear infinite}@keyframes sk{to{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<header><strong>UKRAINE <span style="color:#facc15">GOLD</span></strong><span class="hr"><span id="bal"></span><select id="cur" aria-label="Валюта" onchange="setGame(this.value)"></select><button onclick="go('plus')" aria-label="Поповнення">+</button><button onclick="bell()">Сповіщення</button><button class="ava" onclick="go('me')" aria-label="Профіль"></button></span></header>
+<div id="live"><span></span></div>
+<div class="row" id="games"></div>
+<main id="view"></main>
+<nav id="nav"></nav>
+<script>
+const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+const $=s=>document.querySelector(s);
+/* ===== КОНФІГ: предмети, картинки, фони ===== */
+const G={
+cs:{n:'CS2',c:'$',a:'#facc15',z:['#f59e0b','#facc15'],i:'P250 Sand,g;M4A1-S Printstream,g;Pandora’s Box,a;Butterfly Doppler,k;M4A4 Howl,g;AK-47 Wild Lotus,g;AWP Dragon Lore,g'},
+mc:{n:'FunTime',c:'смарагдів',a:'#34d399',z:['#059669','#34d399'],i:'Меч,k;Незеритова кірка,k;Тотем безсмертя,o;Сфера,o;Броня Крушителя,a;Талісман Крушителя,o;Булава Крушителя,k'},
+br:{n:'Брейнроти',c:'BC',a:'#ff4fd8',z:['#a855f7','#ff4fd8'],i:'Noobini Pizzanini,c;Tung Tung Sahur,c;Cappuccino Assassino,c;Ballerina Cappuccina,c;Bombardiro Crocodilo,c;Tralalero Tralala,c;La Vacca Saturno,c'},
+so:{n:'Standoff 2',c:'G',a:'#facc15',z:['#f59e0b','#facc15'],i:'Брелок,o;AKR,g;Рукавички,a;AWM,g;M9 Bayonet,k;Karambit,k;Karambit Gold,k'}};
+const RC=['#9aa4b8','#4b8bff','#a855f7','#ffb020','#ff3b6b'],RN=['Common','Rare','Epic','Legendary','Mythic'];
+const PR=[50,300,1500,5000,12000,60000,150000],RR=[0,0,1,2,2,3,4];
+for(const k in G)G[k].i=G[k].i.split(';').map((s,id)=>{const[n,t]=s.split(',');return{n,t,id,g:k,p:PR[id],r:RR[id]}});
+
+for(const k in G)G[k].v=G[k].i.flatMap((it,n)=>['BS','WW','FT','MW','FN'].map((w,j)=>({...it,w,p:Math.round(it.p*((PR[n+1]||it.p*2.5)/it.p)**(j/5))})));
+/* ===== ВАШІ PNG для Minecraft, Brainrot, Standoff 2: замініть шляхи на свої (порядок як у G) ===== */
+const ITEMS_IMAGES={cs:[],
+mc:['images/mc/0.png','images/mc/1.png','images/mc/2.png','images/mc/3.png','images/mc/4.png','images/mc/5.png','images/mc/6.png'],
+br:['images/br/0.png','images/br/1.png','images/br/2.png','images/br/3.png','images/br/4.png','images/br/5.png','images/br/6.png'],
+so:['images/so/0.png','images/so/1.png','images/so/2.png','images/so/3.png','images/so/4.png','images/so/5.png','images/so/6.png']};
+const BACKGROUNDS=ITEMS_IMAGES;
+/* запасна SVG-картинка: g зброя, k клинок, a рукавиці/броня, c персонаж, o амулет */
+const SHAPE={g:'M5 40h60l5-8h25v12H62l-6 8H42l-6 20H22l6-20H5z',k:'M12 80l18-30 40-38 18-4-6 20-42 38-18 24z',a:'M28 85V45l-10-20 10-6 10 18V12h10v22V8h10v26l2-22h10v40l8 33z',c:'M50 8a22 22 0 110 44 22 22 0 110-44M20 92q0-38 30-38t30 38z',o:'M50 6l30 32-30 56-30-56z'};
+const fallback=it=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="${RC[it.r]}" d="${SHAPE[it.t]}"/></svg>`);
+const img=(it,src=it.img||ITEMS_IMAGES[it.g][it.id]||fallback(it))=>`<img class="pic" src="${src}" alt="" referrerpolicy="no-referrer" decoding="async" onerror="this.onerror=null;this.src='${fallback(it)}'">`;
+
+let S;try{S=JSON.parse(localStorage.ugu3)}catch(e){}
+S=S||{g:'cs',w:{}};
+for(const k in G)S.w[k]=S.w[k]||{b:0,inv:[],day:''};
+let tab='up',busy=false,ang=0,sel='c',tgt=2,filter=-1,msg='',drops=[];
+const g=()=>G[S.g],w=()=>S.w[S.g],fmt=n=>Math.round(n).toLocaleString('uk')+' '+g().c;
+const save=()=>{try{localStorage.ugu3=JSON.stringify(S)}catch(e){}};
+const haptic=ok=>tg?.HapticFeedback?.notificationOccurred(ok?'success':'error');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const pick=W=>{let x=Math.random()*W.reduce((a,b)=>a+b);return W.findIndex(v=>(x-=v)<0)};
+const card=(it,extra='')=>`<div class="it" style="--r:${RC[it.r]}">${img(it)}${it.g==='cs'||it.g==='so'?`<small>${it.w||''}</small>`:''}<div>${it.n}</div><small>${RN[it.r]}, ${fmt(it.p)}</small>${extra}</div>`;
+function give(it){w().inv.push({...it});drop(it)}
+function drop(it){drops=[`Ви: ${it.n}`,...drops].slice(0,5);ticker()}
+function ticker(){$('#live span').textContent=(drops.length?drops:g().i.slice(1).map(i=>`Бот: ${i.n}`)).join('     ')}
+
+function theme(){
+ document.documentElement.style.setProperty('--a',g().a);
+ $('#bg').innerHTML=Array.from({length:9},(_,n)=>`<i style="left:${(n*37)%85-8}%;width:${110+n%3*55}px;filter:blur(${2-n%3}px) drop-shadow(0 0 18px ${g().a});animation-duration:${18+(2-n%3)*9}s;animation-delay:-${n*5}s">${img(g().i[n%7],g().i[n%7].img||BACKGROUNDS[S.g][n%7])}</i>`).join('');
+ drops=[];ticker();
+}
+const options=()=>w().inv.map((it,i)=>`<option value="${i}" ${sel==i?'selected':''}>${it.n}, ${fmt(it.p)}</option>`).join('');
+
+/* ---------- колесо: сектор x2 займає 48–52% (низ) ---------- */
+let picks=[],bet=0,aim=2,side='my',lo=0,hi=1e9,q='',lock=null;
+const stake=()=>picks.reduce((a,i)=>a+(w().inv[i]?.p||0),bet);
+const chance=()=>lock??Math.min(1,stake()/g().v[aim].p);
+const pct=()=>(chance()*100).toFixed(1)+'%';
+/* зона шансу росте симетрично від 6 години; у центрі бонус x2 */
+function paint(c){
+ const[A,B]=g().z,L='#241c3a',a=(.5-c/2)*100,b=(.5+c/2)*100;
+ 
+ return`conic-gradient(${L} ${a}%,${A} ${a}%,${B} 50%,${A} ${b}%,${L} ${b}%)`;
+}
+const wheel=(bgc,text)=>`<div class="wheel" id="wh" style="background:${bgc}" data-t="${text}"><div class="arm" id="arm" style="transform:rotate(${ang}deg)"></div></div>`;
+async function spin(r){
+ ang+=1800+((r*360-ang%360)+360)%360;
+ await sleep(50);$('#arm').style.transform=`rotate(${ang}deg)`;
+ await sleep(4100);
+}
+function flash(ok){$('#wh').classList.add(ok?'win':'lose');haptic(ok)}
+async function upgrade(){
+ if(busy||loading())return;
+ const t=g().v[aim],c=chance();
+ if(!stake())return say('Оберіть предмети або суму');
+ if(t.p<=stake())return say('Ціль має бути дорожчою за ставку');
+ w().b-=bet;w().inv=w().inv.filter((_,i)=>!picks.includes(i));picks=[];bet=0;sel='c';
+ lock=c;busy=true;msg='';save();render();
+ const r=Math.random(),ok=Math.abs(r-.5)<c/2;
+ await spin(r);flash(ok);
+ if(ok){give(t);msg=`Виграш: ${t.n} ${t.w}`}else msg='Програш: ставка згоріла';
+ save();await sleep(1500);
+ lock=null;busy=false;render();
+}
+/* ціль = найближча ціна до totalStake×m або totalStake/(відсоток/100) */
+function quick(m){
+ if(busy||loading())return;
+ const totalStake=stake(),v=g().v;
+ if(!totalStake)return say('Спочатку оберіть скін або суму');
+ const want=m>1?totalStake*m:totalStake/m;
+ let best=-1;
+ v.forEach((it,n)=>{if(it.p>totalStake&&(best<0||Math.abs(it.p-want)<Math.abs(v[best].p-want)))best=n});
+ if(best<0)return say('Дорожчих скінів у каталозі немає');
+ aim=best;msg='';render();
+}
+
+/* ===== РЕАЛЬНІ СКІНИ CS2 (кеш у пам'яті, завантажується один раз) ===== */
+const API=['https://bymykel.github.io/CSGO-API/api/uk/skins.json','https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/uk/skins.json','https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json'];
+/* ЗАПАСНИЙ СПИСОК (коли fetch недоступний). [назва, файл, рідкість 0-4, тип]
+   Перші 4 посилання взяті з документації бази, решта складені за тим самим шаблоном і НЕ перевірені */
+const DIR='https://raw.githubusercontent.com/ByMykel/counter-strike-image-tracker/main/static/panorama/images/econ/';
+const gen=f=>DIR+'default_generated/weapon_'+f+'_light_png.png';
+const FALLBACK=[
+['Desert Eagle | Urban DDPAT',gen('deagle_hy_ddpat_urb'),0],
+['Dual Berettas | Hideout',gen('elite_dual_berettas_lethal_grin'),1],
+['Tec-9 | Isaac',gen('tec9_cu_tec9_asiimov'),1],
+['★ Kukri Knife',DIR+'weapons/base_weapons/weapon_knife_kukri_png.png',4,'k'],
+['P250 | Sand Dune',gen('p250_so_sand_dune'),0],
+['Glock-18 | Water Elemental',gen('glock_cu_glock_elemental'),3],
+['AK-47 | Redline',gen('ak47_cu_ak47_cobra'),3],
+['AK-47 | Vulcan',gen('ak47_cu_ak47_rubber'),4],
+['AWP | Asiimov',gen('awp_cu_awp_asimov'),4],
+['AWP | Dragon Lore',gen('awp_cu_medieval_dragon_awp'),4],
+['AWP | Redline',gen('awp_cu_awp_cobra'),3],
+['M4A4 | Howl',gen('m4a1_cu_m4a1_howling'),4],
+['M4A4 | Asiimov',gen('m4a1_cu_m4_asimov'),4],
+['M4A1-S | Hyper Beast',gen('m4a1_silencer_cu_m4a1_hyper_beast'),4],
+['USP-S | Kill Confirmed',gen('usp_silencer_cu_usp_kill_confirmed'),4],
+['Desert Eagle | Blaze',gen('deagle_aa_flames'),2],
+['★ Karambit',DIR+'weapons/base_weapons/weapon_knife_karambit_png.png',4,'k'],
+['★ Butterfly Knife',DIR+'weapons/base_weapons/weapon_knife_butterfly_png.png',4,'k']];
+function fallbackCatalog(){
+ return RANGE.flatMap(([a,b],r)=>{const list=FALLBACK.filter(x=>x[2]===r);
+  return list.map(([n,url,,t],i)=>({n,img:url,g:'cs',t:t||'g',w:'',r,p:Math.round(a*(b/a)**(i/Math.max(1,list.length-1)))}))});
+}
+const RANGE=[[20,150],[150,600],[600,1800],[1800,5000],[5000,35000]];
+const POP=['ak47','awp','m4a1_silencer','m4a1','deagle','usp_silencer','glock','karambit','butterfly','m9_bayonet'];
+let csState='idle';
+const loading=()=>S.g==='cs'&&csState==='loading';
+const clean=t=>String(t).replace(/[<>&"]/g,'').replace(/'/g,'’');
+function buildCatalog(data){
+ const buckets=[[],[],[],[],[]],knives=[],gloves=[];
+ for(const x of data){
+  if(!x.image?.startsWith('https://')||!x.name)continue;
+  const id=x.weapon?.id||'',rar=x.rarity?.id||'';
+  const glove=/glove|handwraps/.test(id),knife=!glove&&/knife|bayonet/.test(id);
+  const it={n:clean(x.name),img:String(x.image).replace(/"/g,'%22'),g:'cs',t:glove?'a':knife?'k':'g',w:''};
+  if(glove)gloves.push({...it,id});else if(knife)knives.push({...it,id});
+  else{const t=/ancient|contraband/.test(rar)?4:/legendary/.test(rar)?3:/mythical/.test(rar)?2:/rare|uncommon/.test(rar)?1:/common/.test(rar)?0:-1;if(t>=0)buckets[t].push({...it,id})}
+ }
+ /* спершу популярна зброя, і по черзі різні моделі */
+ const take=(list,n)=>{const by={};for(const it of list)(by[it.id]=by[it.id]||[]).push(it);
+  const rank=k=>{const i=POP.findIndex(p=>k.endsWith(p));return i<0?99:i},keys=Object.keys(by).sort((a,b)=>rank(a)-rank(b)),out=[];
+  for(let d=0;out.length<n&&d<60;d++)for(const k of keys)if(by[k][d]&&out.length<n)out.push(by[k][d]);return out};
+ const tiers=[0,1,2,3].map(t=>take(buckets[t],12));
+ tiers.push([...take(buckets[4],4),...take(knives,5),...take(gloves,3)]);
+ return tiers.flatMap((list,r)=>list.map((it,n)=>{const[a,b]=RANGE[r];return{...it,id:undefined,r,p:Math.round(a*(b/a)**(n/Math.max(1,list.length-1)))}}));
+}
+async function loadSkins(){
+ if(csState==='loading'||csState==='ok')return;
+ csState='loading';render();
+ let list=[];
+ for(const url of API){
+  try{
+   const res=await fetch(url,{signal:AbortSignal.timeout?.(15000)});
+   if(!res.ok)throw new Error('HTTP '+res.status);
+   const data=await res.json();
+   console.log('Перше посилання item.image:',data[0]?.image,url);
+   list=buildCatalog(data);
+   if(list.length>=20)break;
+   throw new Error('замало скінів: '+list.length);
+  }catch(e){console.log('Помилка fetch:',url,e.message)}
+ }
+ while(busy)await sleep(300);
+ const online=list.length>=20;
+ if(!online){list=fallbackCatalog();console.log('Увімкнено запасний список:',list.length)}
+  G.cs.v=list;csState=online?'ok':'fallback';
+  /* 7 предметів для кейсів і фону з того ж каталогу */
+  G.cs.i=[20,200,900,3000,8000,18000,35000].map((x,id)=>({...list.reduce((a,b)=>Math.abs(b.p-x)<Math.abs(a.p-x)?b:a),id}));
+  if(S.g==='cs'){aim=Math.floor(list.length/3);theme()}
+ render();
+}
+function toggle(i){if(busy)return;picks=picks.includes(i)?picks.filter(x=>x!==i):[...picks,i];render()}
+function setAim(i){if(busy)return;aim=i;render()}
+function drag(v){bet=+v;$('#bv').textContent=fmt(bet);$('#wh').style.background=paint(chance());$('#wh').dataset.t=pct()}
+function grid(){
+ if(side==='shop'&&loading())return '<div class="skel"></div>'.repeat(9);
+ const ok=it=>side==='my'||it.p>=lo&&it.p<=hi&&it.n.toLowerCase().includes(q.toLowerCase());
+ const h=side==='my'?w().inv.map((it,i)=>ok(it)?`<div class="${picks.includes(i)?'sel':''}" onclick="toggle(${i})">${card(it,`<button onclick="event.stopPropagation();sell(${i})">Продати</button>`)}</div>`:'').join(''):g().v.map((it,n)=>ok(it)?`<div class="${n===aim?'sel':''}" onclick="setAim(${n})">${card(it,`<button onclick="event.stopPropagation();buy(${n})">Купити</button>`)}</div>`:'').join('');
+ return h||'<p>Нічого немає. Відкрийте кейс або змініть фільтр.</p>';
+}
+
+/* ---------- містік ---------- */
+async function mystic(){
+ const it=w().inv[sel];if(busy||!it)return say('Оберіть предмет');
+ busy=true;
+ const k=[.5,1.1,3,30][pick([55,38,6.6,.4])];
+ for(let i=0;i<25;i++){$('#num').textContent=fmt(it.p*(.5+Math.random()*3));await sleep(40+i*6)}
+ it.p=Math.round(it.p*k);busy=false;haptic(k>1);
+ msg=`x${k}: тепер ${it.n} коштує ${fmt(it.p)}`;save();render();
+}
+
+/* ---------- кейс та міні-ігри ---------- */
+/* ===== КЕЙСИ ===== */
+const CASES=[[150,'#9aa4b8',[0,1,2]],[350,'#22d3ee',[0,1,2,3]],[750,'#4b8bff',[0,1,2,3,4]],[1500,'#22ff99',[1,2,3,4]],[3000,'#a855f7',[1,2,3,4,5]],[5500,'#ff9d2e',[2,3,4,5,6]],[10000,'#ffd700',[3,4,5,6]]];
+const CN={cs:['Бомж-кейс','Неоновий','Бойовий','Кібер-кейс','Епічний сейф','Легенда Dust','Dragon Jackpot'],mc:['Скриня новачка','Неонова скриня','Бойова скриня','Редстоун-кейс','Ендер-сейф','Скриня Крушителя','Джекпот FunTime'],br:['Нубський кейс','Неоновий брейнрот','Арена','Кібер-брейнрот','Епічний сейф','Секретний','Ультра Saturno'],so:['Стартовий','Neon','Battle','Cyber','Epic Safe','Legend','Gold Jackpot']};
+/* ваги підібрані так, щоб середній дроп був близько 90% ціни */
+function odds([price,,ids]){
+ const ps=ids.map(i=>g().i[i].p);let lo=0,hi=8,W;
+ for(let n=0;n<40;n++){const k=(lo+hi)/2;W=ps.map(p=>(p/ps[0])**-k);const ev=ps.reduce((a,p,i)=>a+p*W[i],0)/W.reduce((a,b)=>a+b);ev>price*.9?lo=k:hi=k}
+ const sum=W.reduce((a,b)=>a+b);return W.map(v=>v/sum);
+}
+function burst(n){for(let i=0;i<n;i++){const d=document.createElement('b');d.className='spark';d.style.cssText=`background:hsl(${Math.random()*360} 90% 60%);--x:${Math.random()*360-180}px;--y:${Math.random()*500-300}px`;document.body.append(d);setTimeout(()=>d.remove(),1400)}}
+async function openCase(t){
+ if(loading())return say('Скіни ще завантажуються');
+ const cs=CASES[t],[price,col,ids]=cs;
+ if(busy)return;
+ if(w().b<price)return say('Не вистачає монет. Бонус чекає у Профілі');
+ busy=true;w().b-=price;const P=odds(cs),roll=()=>g().i[ids[pick(P)]],won=roll();give(won);save();bal();
+ const ov=document.createElement('div');ov.id='ov';ov.style.setProperty('--r',col);
+ ov.innerHTML=`<h2>${CN[S.g][t]}</h2>${t===4?'<div class="box"><i></i></div>':''}<d
